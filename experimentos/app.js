@@ -114,16 +114,15 @@ function exportXML(){let doc=document.implementation.createDocument('','experime
   function draw() {
     const selected = byBattery().filter(row=>!lamp.value || key(row.model)===lamp.value);
     const scale = selected.reduce((max,r)=>Math.max(max,(r.c||0)+(r.d||0)),1);
-    const completed = selected.filter(r=>r.c>0 && r.d!==null).length;
     document.getElementById('chart-summary').textContent = selected.length
-      ? selected.length+' pruebas · '+completed+' con relación calculable · Escala hasta '+timeLabel(scale)
-      : 'Sin pruebas de autonomía para esta selección.';
+      ? selected.length+' ciclos completos · Escala hasta '+timeLabel(scale)
+      : 'Sin ciclos completos de carga y autonomía vinculadas.';
     document.getElementById('cycles').innerHTML = selected.map(({a,b,name,model,c,d})=>{
-      const ratio = c>0 && d!==null ? (100*d/c).toLocaleString('es-ES',{maximumFractionDigits:1})+' %' : '—';
+      const ratio = (100*d/c).toLocaleString('es-ES',{maximumFractionDigits:1})+' %';
       const source = clean(b?.fuenteAlimentacion) || clean(a.fuenteAlimentacion) || (/^fuente\b/i.test(clean(b?.observaciones)) ? 'Fuente (según notas)' : 'Sin indicar');
       const settings = [b?.vcarga && b.vcarga+' V',b?.corriente && b.corriente+' mA',a.corrienteFuncionamiento && 'Consumo: '+a.corrienteFuncionamiento+' mA'].filter(Boolean).join(' · ');
-      const charge = !b ? 'Sin vincular' : c===null ? (b.fin?'Revisar fechas':'En curso') : timeLabel(c);
-      const discharge = d===null ? (a.fin?'Revisar fechas':'En curso') : timeLabel(d);
+      const charge = timeLabel(c);
+      const discharge = timeLabel(d);
       return '<article class="cycle"><div><b>'+escapeHTML(name||'Sin batería identificada')+' · '+escapeHTML(model||'Sin lámpara identificada')+'</b><strong>'+ratio+'</strong></div>'+
         '<small>'+escapeHTML(fechaES(a.inicio))+' · '+(b?'#'+escapeHTML(b.numero)+' → ':'')+'#'+escapeHTML(a.numero)+' · Fuente: '+escapeHTML(source)+'</small>'+
         (settings?'<small>'+escapeHTML(settings)+'</small>':'')+
@@ -136,12 +135,12 @@ function exportXML(){let doc=document.implementation.createDocument('','experime
   battery.onchange=updateLamps;
   lamp.onchange=draw;
   document.getElementById('visualize').onclick=()=>{
-    const charges=new Map(records.filter(r=>r.clase!=='autonomy').map(r=>[r.id,r]));
+    const charges=new Map(records.filter(r=>r.clase==='charge' && r.id).map(r=>[r.id,r]));
     rows=records.filter(r=>r.clase==='autonomy').map(a=>{
       const b=a.sourceCharge ? charges.get(a.sourceCharge) : undefined;
       return {a,b,name:batteryName(clean(a.notasBateria)||b?.notasBateria),model:lampName(a.dispositivo),c:minutes(b),d:minutes(a)};
-    }).sort((x,y)=>String(y.a.inicio).localeCompare(String(x.a.inicio)));
-    options(battery,records.map(r=>batteryName(r.notasBateria)));
+    }).filter(row=>row.c>0 && row.d>0).sort((x,y)=>String(y.a.inicio).localeCompare(String(x.a.inicio)));
+    options(battery,rows.map(r=>r.name));
     if (rows.some(r=>r.name==='T-3')) battery.value='t-3';
     updateLamps();
     panel.showModal();
