@@ -2,7 +2,7 @@
 
 # 🔬🔋 Experimentos de carga y autonomía de baterías
 
-**Versión:** 1.5.5  
+**Versión:** 1.5.6  
 **Fecha:** 24/12/2026  
 **Tipo:** aplicación web progresiva (PWA), pensada para Android.
 
@@ -78,6 +78,7 @@ La cabecera presenta una imagen SVG única (batería, matraz y rayo sobre fondo 
 
 ## Versionado
 
+- **1.5.6** (24/12/2026) · Carga y descarga se leen a la izquierda, una debajo de la otra. Si hay notas, pulsa **Notas** a la derecha para desplegarlas.
 - **1.5.5** (24/12/2026) · Botones ajustados al contenido y manuales actualizados.
 - **1.5.4** (24/12/2026) · Número de versión más grande en la cabecera.
 - **1.5.3** (24/12/2026) · Orden por inicio de autonomía, con los más antiguos primero y opción de invertirlo.

@@ -136,11 +136,22 @@ function exportXML(){let doc=document.implementation.createDocument('','experime
         '<small>'+escapeHTML(fechaES(a.inicio))+' · '+(b?'#'+escapeHTML(b.numero)+' → ':'')+'#'+escapeHTML(a.numero)+' · Fuente: '+escapeHTML(source)+'</small>'+
         (settings?'<small>'+escapeHTML(settings)+'</small>':'')+
         '<div class="track" aria-hidden="true"><span class="charging" style="width:'+100*c/scale+'%"></span><span class="running" style="width:'+100*d/scale+'%"></span></div>'+
-        '<div class="times"><span>■ Carga · '+charge+'</span><span>■ Descarga · '+discharge+'</span></div>'+
-        (a.observaciones || b?.observaciones ? '<details><summary>Notas del ensayo</summary><p>'+escapeHTML(b?.observaciones)+'</p><p>'+escapeHTML(a.observaciones)+'</p></details>':'')+'</article>';
+        '<div class="times"><span class="charge-time">■ Carga · '+charge+'</span><span class="runtime">■ Descarga · '+discharge+'</span>'+
+        (a.observaciones || b.observaciones ?
+          '<button type="button" class="notes-toggle" aria-expanded="false">Notas</button><div class="cycle-notes" hidden>'+
+          (b.observaciones?'<p><b>Carga</b> · '+escapeHTML(b.observaciones)+'</p>':'')+
+          (a.observaciones?'<p><b>Descarga</b> · '+escapeHTML(a.observaciones)+'</p>':'')+'</div>':'')+
+        '</div></article>';
     }).join('');
     panel.scrollTop=0;
   }
+  document.getElementById('cycles').onclick = event => {
+    const button = event.target.closest('.notes-toggle');
+    if (!button) return;
+    const notes = button.nextElementSibling;
+    notes.hidden = !notes.hidden;
+    button.setAttribute('aria-expanded',String(!notes.hidden));
+  };
   battery.onchange=updateLamps;
   lamp.onchange=draw;
   document.getElementById('visualize').onclick=()=>{
