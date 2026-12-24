@@ -2,7 +2,7 @@
 
 # 🔬🔋 Experimentos de carga y autonomía de baterías
 
-**Versión:** 1.5.9  
+**Versión:** 1.6.0  
 **Fecha:** 24/12/2026  
 **Tipo:** aplicación web progresiva (PWA), pensada para Android.
 
@@ -12,24 +12,20 @@ Pulsa el ojo para comparar las pruebas. Se selecciona **T-3** si tiene ciclos co
 
 Cada fila muestra la carga en naranja y la autonomía en azul, con una escala común para los ciclos visibles. El porcentaje se calcula como **100 × tiempo de autonomía / tiempo de carga**. Un 200 % significa dos horas de uso por cada hora de carga. Es una relación de tiempos y puede superar el 100 %. Para comparar la evolución, elige la misma lámpara y comprueba la fuente y las notas.
 
-Para aparecer en el gráfico, la autonomía debe estar vinculada a una carga por su identificador. Ambas pruebas deben tener inicio, fin y duración positiva en minutos. Los registros incompletos siguen disponibles en las pestañas y en las exportaciones.
+Para aparecer en el gráfico, la autonomía debe estar vinculada a una carga por su identificador. Ambas pruebas deben tener inicio, fin y duración positiva en minutos. Los registros incompletos siguen disponibles en las fichas y en las exportaciones.
 
-**↑ XML** guarda una copia de ambas pestañas. **↑ CSV** exporta todos los registros para analizarlos. **↓ XML** permite combinar o reemplazar datos. Los filtros del gráfico no limitan las exportaciones.
+**↑ XML** guarda una copia de todas las fases. **↑ CSV** exporta todos los registros para analizarlos. **↓ XML** permite combinar o reemplazar datos. Los filtros del gráfico no limitan las exportaciones.
 
-## Descripción
-Cuaderno digital para registrar experimentos de carga de pilas y baterías. Permite crear, consultar, editar, finalizar y eliminar experimentos desde el móvil, sin cuenta ni servidor de datos.
+## Un ciclo, una ficha
 
-## Pestañas de carga y autonomía
-La aplicación muestra dos pestañas independientes: **Charging** y **Autonomy**. Los registros anteriores se consideran experimentos de carga y se mantienen en el mismo almacenamiento local. En autonomía se introduce el dispositivo o lámpara, la tensión inicial, la hora de inicio, la hora de fin y la tensión final. La duración se calcula automáticamente, sin estimar capacidad ni registrar aporte solar. Ambas categorías se incluyen en exportación e importación XML mediante el campo `clase`; los XML antiguos siguen siendo compatibles.
+1. Pulsa **Nueva carga** o **+**. Indica una fuente, una lámpara de carga o ambas. Guarda la batería y la hora de inicio.
+2. Pulsa **Finalizar carga**, comprueba la hora y guarda. La ficha quedará pendiente de autonomía.
+3. Comprueba la lámpara propuesta o elige otra. **Iniciar fase 2** registra la hora en ese instante. El tiempo de reposo queda fuera de ambas duraciones. La batería se consulta en la carga mediante su identificador.
+4. Abre los detalles de autonomía para añadir lecturas. Pulsa **Finalizar autonomía**, revisa la hora y guarda.
 
-## Uso
-1. Abre la aplicación y pulsa **+** para crear un experimento.
-2. Introduce el tipo de pila (química), formato físico y capacidad nominal (mAh), tensión inicial (V), tensión de carga (V), intensidad de carga (mA) y fecha y hora de inicio.
-3. Pulsa **Guardar**. El experimento aparece como **En curso**, destacado en rojo.
-4. Para terminarlo, pulsa **Editar / finalizar**, indica fecha y hora de fin y tensión final, y guarda. Pasará a **Finalizado**.
-5. Puedes añadir observaciones o eliminar una ficha (con confirmación).
+**Solo autonomía** permite registrar una prueba independiente. El filtro rojo **Revisar** incluye estas pruebas, cargas cerradas sin autonomía, vínculos ausentes, varias autonomías por carga o fechas incompatibles. Una carga en curso sin pareja queda fuera. El aviso por sí solo no implica un error.
 
-Las tarjetas muestran la fecha de inicio en formato **dd/mm/aa** y una etiqueta roja (**In progress**) o verde (**Completed**), según el estado. Si se introduce una hora de fin y una corriente de carga, se calculan la duración y una **carga estimada en mAh**, suponiendo corriente constante: mAh = mA × horas. No es una medición real de capacidad ni de eficiencia de carga.
+Para reparar un vínculo, edita la autonomía y elige una carga terminada disponible. Si quieres conservar la autonomía al borrar la carga, desvincúlala primero y guarda. **Eliminar** pide confirmación y borra la fase indicada con sus fotos y lecturas. Exporta una copia XML antes de hacer limpieza.
 
 ## Tarjetas desplegables y fotografías
 Cada experimento se presenta como una tarjeta desplegable. La vista compacta muestra el número, la identificación, una fotografía (si existe), el estado, la fecha y la duración cuando está finalizado. Al tocar la tarjeta se despliegan los valores eléctricos, la carga estimada cuando procede, las observaciones y los botones para editar, finalizar o eliminar.
@@ -78,6 +74,7 @@ La cabecera presenta una imagen SVG única (batería, matraz y rayo sobre fondo 
 
 ## Versionado
 
+- **1.6.0** (24/12/2026) · Ficha por ciclo, inicio de fase 2 y revisión de vínculos.
 - **1.5.9** (24/12/2026) · Versión ligeramente más pequeña en la cabecera.
 - **1.5.8** (24/12/2026) · Al vincular una carga, **Power supply** copia su fuente. Puedes cambiarla o añadir otra con **+ Add power supply**. Al editar o visualizar la autonomía, se usa su fuente guardada y, si falta, la de la carga. Cambiar la fuente de la autonomía deja intacta la carga original.
 - **1.5.7** (24/12/2026) · En **Autonomy**, elige **Device / lamp** o pulsa **+ Add lamp** para guardar y seleccionar un nombre. Puedes añadir varios antes de guardar el ensayo. Las diferencias de espacios y mayúsculas se ignoran también en los gráficos. El XML conserva los nombres usados en los experimentos. Las lámparas añadidas aún sin usar se guardan solo en este navegador.
@@ -123,42 +120,10 @@ El número de versión visible está en el pie de la aplicación. En futuras act
 ## Aviso
 La aplicación es un cuaderno de registro, no un controlador de carga. Usa siempre un cargador y límites de tensión/corriente apropiados para la química de cada batería.
 
-## Vincular autonomía con una carga completada (v1.4.4)
-Al crear o editar un experimento de autonomía, puedes seleccionar opcionalmente una carga completada. Solo aparecen cargas finalizadas, de más reciente a más antigua. Se copian la química, el formato, la capacidad y la identificación de la batería; el voltaje final de carga pasa a ser el voltaje inicial de autonomía. Todos los valores se pueden modificar. Con **None — Enter details manually** puedes introducirlos manualmente. El vínculo se conserva al exportar e importar XML; los experimentos anteriores siguen siendo compatibles.
+## Diagrama
 
-## Diagrama de funcionamiento de la aplicación
-
-```mermaid
-flowchart TD
-    A["Abrir Battery Experiments"] --> B{"Elegir pestaña"}
-    B --> C["Carga"]
-    B --> D["Autonomía"]
-    C --> E["Crear o editar experimento de carga"]
-    E --> F["Introducir batería, tensión, corriente e inicio"]
-    F --> G["Guardar: En progreso"]
-    G --> H["Añadir fecha final y tensión final"]
-    H --> I["Carga completada"]
-    D --> J["Crear o editar experimento de autonomía"]
-    J --> K{"¿Vincular una carga completada?"}
-    K -->|Sí| L["Seleccionar carga completada"]
-    I -.-> L
-    L --> M["Copiar datos de batería y tensión final como inicial"]
-    K -->|No| N["Introducir datos manualmente"]
-    M --> O["Indicar dispositivo y ajustar datos si procede"]
-    N --> O
-    O --> P["Guardar: En progreso"]
-    P --> Q["Añadir fecha final y tensión final"]
-    Q --> R["Autonomía completada"]
-    I --> S["Tarjetas con foto y detalles desplegables"]
-    R --> S
-    S --> T["Almacenamiento local del navegador"]
-    T <--> U["Exportar / Importar copia XML con fotos y vínculos"]
-    T --> V["Filtrar ciclos completos vinculados y ordenar por fecha"]
-```
-
-La vinculación es opcional. Solo se pueden seleccionar cargas completadas y los datos copiados son editables. Ambos tipos de experimentos admiten una foto comprimida, tarjetas desplegables y copias de seguridad XML.
-
-[Ver el diagrama de funcionamiento Mermaid](diagram.html) · [Ver el código Mermaid en este manual](#diagrama-de-funcionamiento-de-la-aplicación).
+[Flujo del ciclo](diagram.html)
 
 ## Exportación CSV completa (v1.4.8 · 23/11/2026)
 El botón **↑ CSV** exporta todos los experimentos de carga y autonomía, no solo las mediciones. Incluye identificadores, vínculos entre experimentos, características de la batería, fechas, tensiones, intensidades, dispositivo, observaciones y fotografías en formato JPEG Base64 dentro de una columna de texto (puede ocupar mucho espacio). Si un experimento tiene lecturas en el array `mediciones`, se genera una fila por lectura con identificador, fecha, horas transcurridas y tensión; los campos comunes se repiten, pero la fotografía se escribe solo en la primera fila para reducir el tamaño. Los experimentos sin lecturas ocupan una fila. CSV en UTF-8, separado por comas y entrecomillado, para Excel, LibreOffice o Google Colab. **La exportación/importación XML sigue siendo la vía recomendada para restaurar copias completas**; todavía no se admite importar archivos CSV.
+

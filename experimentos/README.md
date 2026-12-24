@@ -2,7 +2,7 @@
 
 **🇬🇧 English** | [🇪🇸 Español](README.es.md)
 
-**Version:** 1.5.9  
+**Version:** 1.6.0  
 **Date:** 24/12/2026  
 **Type:** Progressive Web App (PWA), designed for Android.
 
@@ -12,26 +12,17 @@ Open the eye button. T-3 is preselected when it has complete cycles. Select a la
 
 Orange shows charge time and blue shows runtime. All visible bars share a scale. The percentage is **100 × runtime / charging time**. For example, 200% means two hours of use per hour of charging. This time ratio can exceed 100% and does not measure energy efficiency.
 
-Each runtime must explicitly link to a charge by ID. Both records need start and end times with positive durations in minutes. Incomplete records remain in the tabs and exports.
+Each runtime must explicitly link to a charge by ID. Both records need start and end times with positive durations in minutes. Incomplete records remain in the cards and exports.
 
-**↑ XML** backs up both tabs. **↑ CSV** exports all experiments for analysis. **↓ XML** merges or replaces data. Chart filters do not restrict exports.
+**↑ XML** backs up all phases. **↑ CSV** exports all experiments for analysis. **↓ XML** merges or replaces data. Chart filters do not restrict exports.
 
-## Overview
-A browser-based lab notebook for battery charging and device runtime experiments. Create, view, edit, complete and delete experiments without an account or backend.
+## One card per cycle
 
-## Charging and autonomy
-Use the **Charging** tab to track a battery's charging process: chemistry, size, nominal capacity, battery identification, initial voltage, charging voltage, charging current, start/end timestamps, final voltage and notes.
+1. Choose **Nueva carga** or **+**, enter the battery details and select a power supply, charging lamp or both. Save the start time.
+2. Use **Finalizar carga** and save. Check the proposed lamp or select another one. **Iniciar fase 2** starts runtime immediately using the linked battery. Rest time is excluded.
+3. Expand runtime details to add readings. Use **Finalizar autonomía**, check the time and save.
 
-Use **Autonomy** to record how long a device or lamp runs on a battery: device, battery details, initial/final voltage and start/end timestamps. Runtime is calculated from the timestamps. Previous records are treated as charging experiments. Both types are preserved in XML backups.
-
-## Getting started
-1. Open [Battery Experiments](https://bitschips.github.io/ejercicios_html/experimentos/).
-2. Select **Charging** or **Autonomy** and tap **+**.
-3. Enter the battery and experiment details and tap **Save**.
-4. To finish, open the card and select **Edit / finish**, enter the end time and final voltage, then save.
-5. Use the expanded card to review values, notes, and edit/delete actions.
-
-**In progress** is shown in red; **Completed** in green. Dates on cards use **dd/mm/yy**. Completed experiments show their duration. For charging experiments with a recorded current, estimated charge is calculated as **mAh = mA × hours**, assuming constant current. This is not a measured battery capacity or charging efficiency.
+**Solo autonomía** records standalone tests. **Revisar** flags unpaired finished charges, independent tests, missing links, multiple runtimes and conflicting dates. A flag can be intentional. Edit the runtime to link an available completed charge. Unlink it before deleting a linked charge. Back up XML before cleanup. Deletion requires confirmation and removes the selected phase with its photos and readings.
 
 ## Expandable cards
 Cards show experiment number, identification, optional photo, status, date and (when available) duration while collapsed. Tap a card to expand voltage and current readings, estimated charge (if applicable), notes and action buttons.
@@ -78,6 +69,7 @@ Open https://bitschips.github.io/ejercicios_html/experimentos/ in Chrome. You ca
 
 ## Version history
 
+- **1.6.0** (24/12/2026) · Cycle cards, phase two and link review.
 - **1.5.9** (24/12/2026) · Slightly smaller version label in the header.
 - **1.5.8** (24/12/2026) · Linking a charge fills **Power supply**. Select another source or use **+ Add power supply** to override it. The editor and charts use the saved autonomy source first, then the linked charge source if empty. The original charge stays unchanged.
 - **1.5.7** (24/12/2026) · In **Autonomy**, choose **Device / lamp** or use **+ Add lamp** to save and select a name. The form and charts ignore case and spaces when matching names. XML includes lamps used in experiments. Unused additions stay in this browser.
@@ -124,42 +116,10 @@ When changing the application, update both manuals and the version history.
 ## Safety
 This app is a record-keeping notebook, **not a charging controller**. Always use appropriate charging hardware and voltage/current limits for each battery chemistry.
 
-## Linking autonomy to a completed charge (v1.4.4)
-When creating or editing an autonomy experiment, optionally select a completed charging experiment. Only completed charges appear, newest first. The battery chemistry, format, capacity and identification are copied, and the charging experiment's final voltage becomes the autonomy initial voltage. You may edit any copied value. Choose **None — Enter details manually** to enter all fields yourself. The link is saved and included in XML export/import; existing experiments remain compatible.
+## Workflow
 
-## Application workflow diagram
-
-```mermaid
-flowchart TD
-    A["Open Battery Experiments"] --> B{"Choose tab"}
-    B --> C["Charging"]
-    B --> D["Autonomy"]
-    C --> E["Create or edit charging experiment"]
-    E --> F["Enter battery, voltage, current and start time"]
-    F --> G["Save: In progress"]
-    G --> H["Add end time and final voltage"]
-    H --> I["Completed charge"]
-    D --> J["Create or edit autonomy experiment"]
-    J --> K{"Link completed charge?"}
-    K -->|Yes| L["Select completed charge"]
-    I -.-> L
-    L --> M["Copy battery details and final voltage as initial voltage"]
-    K -->|No| N["Enter battery details manually"]
-    M --> O["Enter device and adjust fields if needed"]
-    N --> O
-    O --> P["Save: In progress"]
-    P --> Q["Add end time and final voltage"]
-    Q --> R["Completed autonomy test"]
-    I --> S["Experiment cards with photo and expandable details"]
-    R --> S
-    S --> T["Local browser storage"]
-    T <--> U["Export / Import XML backup, including photos and links"]
-    T --> V["Filter linked complete cycles and sort by date"]
-```
-
-The charge link is optional. Only completed charging experiments can be selected; all copied values remain editable. Both types of experiments support one compressed photo, expandable cards, and XML backup.
-
-[Open the interactive Mermaid workflow diagram](diagram.html) · [View Mermaid source in this manual](#application-workflow-diagram).
+[Cycle diagram](diagram.html)
 
 ## Full CSV export (v1.4.8 · 23/11/2026)
-**↑ CSV** exports every experiment from both tabs, not only voltage samples. It includes IDs, type, linked charging experiment, chemistry, size, capacity, voltages, currents, timestamps, device, notes, and the complete JPEG data URL for the photo (large text field). When individual voltage readings are present in a record's `mediciones` array, a separate CSV row is produced for each reading, with `medicion_id`, `medicion_fecha`, elapsed hours, and `medicion_tension`; common experiment fields are repeated, while the large photo field is included in the first row only. Experiments without readings get one row. CSV uses comma delimiters, UTF-8 with BOM, CRLF lines and escaped quoted values. CSV is for analysis in Excel/LibreOffice/Colab; **XML remains the supported full-fidelity restoration/import backup**. The CSV export does not implement CSV import.
+**↑ CSV** exports every experiment from all phases, not only voltage samples. It includes IDs, type, linked charging experiment, chemistry, size, capacity, voltages, currents, timestamps, device, notes, and the complete JPEG data URL for the photo (large text field). When individual voltage readings are present in a record's `mediciones` array, a separate CSV row is produced for each reading, with `medicion_id`, `medicion_fecha`, elapsed hours, and `medicion_tension`; common experiment fields are repeated, while the large photo field is included in the first row only. Experiments without readings get one row. CSV uses comma delimiters, UTF-8 with BOM, CRLF lines and escaped quoted values. CSV is for analysis in Excel/LibreOffice/Colab; **XML remains the supported full-fidelity restoration/import backup**. The CSV export does not implement CSV import.
+
