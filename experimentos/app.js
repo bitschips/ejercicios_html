@@ -98,6 +98,12 @@ function exportXML(){let doc=document.implementation.createDocument('','experime
     return time >= 0 ? time : null;
   };
   const timeLabel = n => Math.floor(n/60)+' h '+String(n%60).padStart(2,'0')+' min';
+  const orderButton = document.getElementById('cycle-order');
+  let newestFirst = false;
+  orderButton.onclick = () => {
+    newestFirst = !newestFirst;
+    draw();
+  };
   let rows = [];
   function options(select, names) {
     const labels = new Map(names.map(name => [key(name), name || 'Sin identificar']));
@@ -113,6 +119,9 @@ function exportXML(){let doc=document.implementation.createDocument('','experime
   }
   function draw() {
     const selected = byBattery().filter(row=>!lamp.value || key(row.model)===lamp.value);
+    if (newestFirst) selected.reverse();
+    orderButton.textContent = newestFirst ? 'Fecha ↓ · Más recientes primero' : 'Fecha ↑ · Más antiguos primero';
+    orderButton.disabled = selected.length < 2;
     const scale = selected.reduce((max,r)=>Math.max(max,(r.c||0)+(r.d||0)),1);
     document.getElementById('chart-summary').textContent = selected.length
       ? selected.length+' ciclos completos · Escala hasta '+timeLabel(scale)
@@ -135,11 +144,12 @@ function exportXML(){let doc=document.implementation.createDocument('','experime
   battery.onchange=updateLamps;
   lamp.onchange=draw;
   document.getElementById('visualize').onclick=()=>{
+    newestFirst = false;
     const charges=new Map(records.filter(r=>r.clase==='charge' && r.id).map(r=>[r.id,r]));
     rows=records.filter(r=>r.clase==='autonomy').map(a=>{
       const b=a.sourceCharge ? charges.get(a.sourceCharge) : undefined;
       return {a,b,name:batteryName(clean(a.notasBateria)||b?.notasBateria),model:lampName(a.dispositivo),c:minutes(b),d:minutes(a)};
-    }).filter(row=>row.c>0 && row.d>0).sort((x,y)=>String(y.a.inicio).localeCompare(String(x.a.inicio)));
+    }).filter(row=>row.c>0 && row.d>0).sort((x,y)=>new Date(x.a.inicio) - new Date(y.a.inicio));
     options(battery,rows.map(r=>r.name));
     if (rows.some(r=>r.name==='T-3')) battery.value='t-3';
     updateLamps();
