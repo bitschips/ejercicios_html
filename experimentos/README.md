@@ -2,7 +2,7 @@
 
 **🇬🇧 English** | [🇪🇸 Español](README.es.md)
 
-**Version:** 1.5.6  
+**Version:** 1.5.7  
 **Date:** 24/12/2026  
 **Type:** Progressive Web App (PWA), designed for Android.
 
@@ -78,6 +78,7 @@ Open https://bitschips.github.io/ejercicios_html/experimentos/ in Chrome. You ca
 
 ## Version history
 
+- **1.5.7** (24/12/2026) · In **Autonomy**, choose **Device / lamp** or use **+ Add lamp** to save and select a name. The form and charts ignore case and spaces when matching names. XML includes lamps used in experiments. Unused additions stay in this browser.
 - **1.5.6** (24/12/2026) · Charge time and runtime appear on separate lines on the left. Use **Notas** on the right to expand available notes.
 - **1.5.5** (24/12/2026) · Content-sized toolbar buttons and updated manuals.
 - **1.5.4** (24/12/2026) · Larger version number in the header.

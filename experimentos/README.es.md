@@ -2,7 +2,7 @@
 
 # 🔬🔋 Experimentos de carga y autonomía de baterías
 
-**Versión:** 1.5.6  
+**Versión:** 1.5.7  
 **Fecha:** 24/12/2026  
 **Tipo:** aplicación web progresiva (PWA), pensada para Android.
 
@@ -78,6 +78,7 @@ La cabecera presenta una imagen SVG única (batería, matraz y rayo sobre fondo 
 
 ## Versionado
 
+- **1.5.7** (24/12/2026) · En **Autonomy**, elige **Device / lamp** o pulsa **+ Add lamp** para guardar y seleccionar un nombre. Puedes añadir varios antes de guardar el ensayo. Las diferencias de espacios y mayúsculas se ignoran también en los gráficos. El XML conserva los nombres usados en los experimentos. Las lámparas añadidas aún sin usar se guardan solo en este navegador.
 - **1.5.6** (24/12/2026) · Carga y descarga se leen a la izquierda, una debajo de la otra. Si hay notas, pulsa **Notas** a la derecha para desplegarlas.
 - **1.5.5** (24/12/2026) · Botones ajustados al contenido y manuales actualizados.
 - **1.5.4** (24/12/2026) · Número de versión más grande en la cabecera.

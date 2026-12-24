@@ -41,7 +41,54 @@ async function initializeStorage(){
     alert('Extended storage is unavailable. Existing browser data has been kept. Export XML before continuing. '+err.message);
   }finally{setTab('charge');document.body.inert=false;}
 }
-function escapeHTML(x){return String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function now(){let d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16)}function setTab(tab){activeTab=tab==='autonomy'?'autonomy':'charge';document.getElementById('tab-charge').classList.toggle('selected',activeTab==='charge');document.getElementById('tab-autonomy').classList.toggle('selected',activeTab==='autonomy');render()}function updateFormType(){document.getElementById('form-title').textContent=activeTab==='autonomy'?'Autonomy experiment':'Charging experiment';document.querySelectorAll('.charge-only').forEach(e=>e.classList.toggle('hidden-field',activeTab==='autonomy'));document.querySelectorAll('.autonomy-only').forEach(e=>e.classList.toggle('hidden-field',activeTab!=='autonomy'))}function populateChargeSources(value=''){const s=document.getElementById('sourceCharge');s.innerHTML='<option value="">None — Enter details manually</option>'+records.filter(r=>r.clase!=='autonomy'&&r.fin).sort((a,b)=>String(b.fin).localeCompare(String(a.fin))).map(r=>'<option value="'+escapeHTML(r.id)+'">#'+escapeHTML(r.numero)+' · '+escapeHTML(r.notasBateria||r.tipo||'Battery')+' · '+escapeHTML(fechaES(r.fin))+' · '+escapeHTML(r.vfinal||'—')+' V</option>').join('');s.value=value||''}function applyChargeSource(){selectedCharge=document.getElementById('sourceCharge').value;let r=records.find(x=>x.id===selectedCharge);if(!r)return;for(let f of ['tipo','formato','capacidad','notasBateria'])document.getElementById(f).value=r[f]??'';document.getElementById('vinicial').value=r.vfinal??''}function edit(id){editing=id||null;let r=records.find(x=>x.id===id)||{};if(id)activeTab=r.clase==='autonomy'?'autonomy':'charge';updateFormType();selectedCharge=r.sourceCharge||'';populateChargeSources(selectedCharge);populatePower(r.fuenteAlimentacion||'');for(let f of fields)document.getElementById(f).value=r[f]??(f==='inicio'?now():'');pendingPhoto=[r.foto,r.foto2,r.foto3].filter(Boolean);showPhotos();document.getElementById('photo-file').value='';document.getElementById('photo-camera').value='';document.getElementById('overlay').classList.add('show')}function closeForm(){document.getElementById('overlay').classList.remove('show')}document.getElementById('form').onsubmit=async e=>{e.preventDefault();const button=e.submitter||document.querySelector('#form [type=submit]');if(button.disabled)return;const previous=structuredClone(records);button.disabled=true;try{let data={};for(let f of fields)data[f]=document.getElementById(f).value;if(data.fin&&data.fin<data.inicio)return alert('End cannot be earlier than start');let r=records.find(x=>x.id===editing);if(!r){r={id:crypto.randomUUID(),numero:Math.max(0,...records.map(x=>+x.numero||0))+1};if(activeTab==='autonomy'&&data.vinicial.trim()!==''&&Number.isFinite(Number(data.vinicial))&&Number(data.vinicial)>=0&&Number.isFinite(+new Date(data.inicio))){r.mediciones=[{id:crypto.randomUUID(),fecha:new Date(data.inicio).toISOString(),tension:data.vinicial,nota:'Voltaje inicial: '+data.vinicial.replace('.',',')+' V'}]}records.push(r)}Object.assign(r,data,{clase:activeTab,sourceCharge:activeTab==='autonomy'?selectedCharge:'',foto:pendingPhoto[0]||'',foto2:pendingPhoto[1]||'',foto3:pendingPhoto[2]||'',fuenteAlimentacion:data.fuenteAlimentacion});await save();closeForm()}catch(err){records=previous;alert('Could not save experiment. Your previous experiments are unchanged. Export XML for a backup. '+err.message)}finally{button.disabled=false}};function powerOptions(){let saved=[];try{saved=JSON.parse(localStorage.getItem(KEY+'-power')||'[]')}catch{}return [...new Set(['Motorola','Amazon Mini','Solar / solar panel',...saved,...records.map(r=>r.fuenteAlimentacion)].filter(Boolean))].sort()}
+function escapeHTML(x){return String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function now(){let d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16)}function setTab(tab){activeTab=tab==='autonomy'?'autonomy':'charge';document.getElementById('tab-charge').classList.toggle('selected',activeTab==='charge');document.getElementById('tab-autonomy').classList.toggle('selected',activeTab==='autonomy');render()}function updateFormType(){document.getElementById('form-title').textContent=activeTab==='autonomy'?'Autonomy experiment':'Charging experiment';document.querySelectorAll('.charge-only').forEach(e=>e.classList.toggle('hidden-field',activeTab==='autonomy'));document.querySelectorAll('.autonomy-only').forEach(e=>e.classList.toggle('hidden-field',activeTab!=='autonomy'))}function populateChargeSources(value=''){const s=document.getElementById('sourceCharge');s.innerHTML='<option value="">None — Enter details manually</option>'+records.filter(r=>r.clase!=='autonomy'&&r.fin).sort((a,b)=>String(b.fin).localeCompare(String(a.fin))).map(r=>'<option value="'+escapeHTML(r.id)+'">#'+escapeHTML(r.numero)+' · '+escapeHTML(r.notasBateria||r.tipo||'Battery')+' · '+escapeHTML(fechaES(r.fin))+' · '+escapeHTML(r.vfinal||'—')+' V</option>').join('');s.value=value||''}function applyChargeSource(){selectedCharge=document.getElementById('sourceCharge').value;let r=records.find(x=>x.id===selectedCharge);if(!r)return;for(let f of ['tipo','formato','capacidad','notasBateria'])document.getElementById(f).value=r[f]??'';document.getElementById('vinicial').value=r.vfinal??''}function edit(id){editing=id||null;let r=records.find(x=>x.id===id)||{};if(id)activeTab=r.clase==='autonomy'?'autonomy':'charge';updateFormType();selectedCharge=r.sourceCharge||'';populateChargeSources(selectedCharge);populatePower(r.fuenteAlimentacion||'');for(let f of fields)document.getElementById(f).value=r[f]??(f==='inicio'?now():'');populateLamps(r.dispositivo);pendingPhoto=[r.foto,r.foto2,r.foto3].filter(Boolean);showPhotos();document.getElementById('photo-file').value='';document.getElementById('photo-camera').value='';document.getElementById('overlay').classList.add('show')}function closeForm(){document.getElementById('overlay').classList.remove('show')}document.getElementById('form').onsubmit=async e=>{e.preventDefault();const button=e.submitter||document.querySelector('#form [type=submit]');if(button.disabled)return;const previous=structuredClone(records);button.disabled=true;try{let data={};for(let f of fields)data[f]=document.getElementById(f).value;if(data.fin&&data.fin<data.inicio)return alert('End cannot be earlier than start');let r=records.find(x=>x.id===editing);if(!r){r={id:crypto.randomUUID(),numero:Math.max(0,...records.map(x=>+x.numero||0))+1};if(activeTab==='autonomy'&&data.vinicial.trim()!==''&&Number.isFinite(Number(data.vinicial))&&Number(data.vinicial)>=0&&Number.isFinite(+new Date(data.inicio))){r.mediciones=[{id:crypto.randomUUID(),fecha:new Date(data.inicio).toISOString(),tension:data.vinicial,nota:'Voltaje inicial: '+data.vinicial.replace('.',',')+' V'}]}records.push(r)}Object.assign(r,data,{clase:activeTab,sourceCharge:activeTab==='autonomy'?selectedCharge:'',foto:pendingPhoto[0]||'',foto2:pendingPhoto[1]||'',foto3:pendingPhoto[2]||'',fuenteAlimentacion:data.fuenteAlimentacion});await save();closeForm()}catch(err){records=previous;alert('Could not save experiment. Your previous experiments are unchanged. Export XML for a backup. '+err.message)}finally{button.disabled=false}};function powerOptions(){let saved=[];try{saved=JSON.parse(localStorage.getItem(KEY+'-power')||'[]')}catch{}return [...new Set(['Motorola','Amazon Mini','Solar / solar panel',...saved,...records.map(r=>r.fuenteAlimentacion)].filter(Boolean))].sort()}
+
+function lampLabel(value) {
+  const name = String(value ?? '').trim().replace(/\s+/g,' ');
+  return /^mini\s*c\s*1$/i.test(name) ? 'Mini C1' : name;
+}
+function lampId(value) {
+  return lampLabel(value).normalize('NFC').toLocaleLowerCase('es').replace(/\s/g,'');
+}
+function savedLamps() {
+  try {
+    const names = JSON.parse(localStorage.getItem(KEY+'-lamps') || '[]');
+    return Array.isArray(names) ? names.filter(v=>typeof v==='string') : [];
+  } catch { return []; }
+}
+function lampCatalog() {
+  const names = new Map();
+  for (const raw of [...savedLamps(), ...records.map(r=>r.dispositivo)]) {
+    const id = lampId(raw);
+    if (id && (!names.has(id) || lampLabel(raw).length > names.get(id).length)) {
+      names.set(id,lampLabel(raw));
+    }
+  }
+  return names;
+}
+function populateLamps(value='') {
+  const select = document.getElementById('dispositivo');
+  const names = lampCatalog();
+  const options = [...names.values()].sort((a,b)=>a.localeCompare(b,'es',{numeric:true}));
+  select.replaceChildren(new Option('Not specified',''),...options.map(name=>new Option(name,name)));
+  select.value = names.get(lampId(value)) || '';
+}
+function addLamp() {
+  const name = lampLabel(prompt('Device / lamp name'));
+  if (!name) return;
+  const existing = lampCatalog().get(lampId(name));
+  if (!existing) {
+    try {
+      localStorage.setItem(KEY+'-lamps',JSON.stringify([...savedLamps(),name]));
+    } catch {
+      alert('Could not save this lamp. Check available browser storage.');
+      return;
+    }
+  }
+  populateLamps(existing || name);
+  document.getElementById('dispositivo').focus();
+}
+
 function populatePower(value=''){const el=document.getElementById('fuenteAlimentacion');el.replaceChildren(new Option('Not specified',''),...powerOptions().map(v=>new Option(v,v)));el.value=value}
 function addPower(){const v=prompt('New power supply label');if(!v||!v.trim())return;try{localStorage.setItem(KEY+'-power',JSON.stringify([...new Set([...powerOptions(),v.trim()])]));populatePower(v.trim())}catch{alert('Could not save label')}}
 function showPhotos(){const p=document.getElementById('photo-preview');p.replaceChildren();p.hidden=!pendingPhoto.length;pendingPhoto.forEach((src,i)=>{const wrap=document.createElement('div'),img=document.createElement('img'),btn=document.createElement('button');img.src=src;img.alt='Photo '+(i+1);img.style.cssText='width:100%;max-height:160px;object-fit:contain';btn.type='button';btn.textContent='Remove '+(i+1);btn.onclick=()=>{pendingPhoto.splice(i,1);showPhotos()};wrap.append(img,btn);p.append(wrap)});for(const id of ['photo-file','photo-camera'])document.getElementById(id).disabled=pendingPhoto.length>=3}
@@ -89,8 +136,6 @@ function exportXML(){let doc=document.implementation.createDocument('','experime
   const lamp = document.getElementById('lamp-filter');
   const clean = value => String(value ?? '').trim().replace(/\s+/g,' ');
   const batteryName = value => clean(value).replace(/^(T-\d+) taladro viejo$/i,'$1').replace(/^t[ -]?(\d+)$/i,'T-$1');
-  const lampName = value => /^(mini\s*c\s*1)$/i.test(clean(value))
-    ? 'Mini C1' : clean(value);
   const key = value => value.toLocaleLowerCase('es') || '?';
   const minutes = r => {
     if (!r?.inicio || !r.fin) return null;
@@ -156,10 +201,11 @@ function exportXML(){let doc=document.implementation.createDocument('','experime
   lamp.onchange=draw;
   document.getElementById('visualize').onclick=()=>{
     newestFirst = false;
+    const lamps=lampCatalog();
     const charges=new Map(records.filter(r=>r.clase==='charge' && r.id).map(r=>[r.id,r]));
     rows=records.filter(r=>r.clase==='autonomy').map(a=>{
       const b=a.sourceCharge ? charges.get(a.sourceCharge) : undefined;
-      return {a,b,name:batteryName(clean(a.notasBateria)||b?.notasBateria),model:lampName(a.dispositivo),c:minutes(b),d:minutes(a)};
+      return {a,b,name:batteryName(clean(a.notasBateria)||b?.notasBateria),model:lamps.get(lampId(a.dispositivo)) || '',c:minutes(b),d:minutes(a)};
     }).filter(row=>row.c>0 && row.d>0).sort((x,y)=>new Date(x.a.inicio) - new Date(y.a.inicio));
     options(battery,rows.map(r=>r.name));
     if (rows.some(r=>r.name==='T-3')) battery.value='t-3';
