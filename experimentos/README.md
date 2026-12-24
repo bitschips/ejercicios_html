@@ -2,9 +2,19 @@
 
 **🇬🇧 English** | [🇪🇸 Español](README.es.md)
 
-**Version:** 1.4.8  
-**Date:** 23/11/2026  
+**Version:** 1.5.5  
+**Date:** 24/12/2026  
 **Type:** Progressive Web App (PWA), designed for Android.
+
+## Charts and backups
+
+Open the eye button. T-3 is preselected when it has complete cycles. Select a lamp or keep all lamps. The **Fecha** button reverses the order by autonomy start time while preserving the filters. Reopening the window restores oldest first.
+
+Orange shows charge time and blue shows runtime. All visible bars share a scale. The percentage is **100 × runtime / charging time**. For example, 200% means two hours of use per hour of charging. This time ratio can exceed 100% and does not measure energy efficiency.
+
+Each runtime must explicitly link to a charge by ID. Both records need start and end times with positive durations in minutes. Incomplete records remain in the tabs and exports.
+
+**↑ XML** backs up both tabs. **↑ CSV** exports all experiments for analysis. **↓ XML** merges or replaces data. Chart filters do not restrict exports.
 
 ## Overview
 A browser-based lab notebook for battery charging and device runtime experiments. Create, view, edit, complete and delete experiments without an account or backend.
@@ -29,7 +39,7 @@ Cards show experiment number, identification, optional photo, status, date and (
 Under the experiment number, **Charging** shows battery identification, falling back to chemistry, size and capacity. **Autonomy** shows **Device @ Battery**.
 
 ## Experiment photos
-Each experiment supports **one photo**, visible even when its card is collapsed. In the edit form, choose **Experiment photo** to take a picture or select an existing image; use **Remove photo** to clear it. Images are automatically resized to a maximum of **800 pixels on the longest side** and compressed to **JPEG quality 55%**.
+Each experiment supports **up to three photos**, visible even when its card is collapsed. In the edit form, choose **Experiment photo** to take a picture or select an existing image; use **Remove photo** to clear it. Images are automatically resized to a maximum of **800 pixels on the longest side** and compressed to **JPEG quality 55%**.
 
 Photos are stored locally with the records and included in exported XML as Base64-encoded JPEG data. XML import restores them; older XML backups without photos remain compatible. Photos consume browser storage, so export backups regularly.
 
@@ -37,13 +47,13 @@ Photos are stored locally with the records and included in exported XML as Base6
 Supported battery formats include AAA, AA, A, Sub-C, C, D, 9 V (PP3), 18650, 21700, 26650, Button cell (generic), Rechargeable button cell, CR2032, prismatic, pouch and other. Size is separate from chemistry and capacity. The **Battery identification** field distinguishes individual batteries (for example, “old drill battery”).
 
 ## Language
-The app interface is in English. The documentation is available in English and Spanish. Switching documentation language does not change stored data or XML.
+The main interface is in English and charts are in Spanish. Switching documentation language does not change stored data or XML.
 
 ## Local storage and XML backups
-Records and photos are saved in your browser's **localStorage**, not on GitHub or a server. They persist across normal browser restarts but may be lost if site data is cleared, the browser is uninstalled, or the phone is reset. Clearing cached files alone does not normally remove localStorage.
+Records and photos are saved in your browser's **IndexedDB**, not on GitHub or a server. They persist across normal browser restarts but may be lost if site data is cleared, the browser is uninstalled, or the phone is reset. Clearing cached files alone does not normally remove IndexedDB.
 
-- **Export XML** downloads all experiments, including photos, as a backup.
-- **Import XML** supports **MERGE** (skip existing IDs) or **REPLACE** (overwrite local records). Export a backup before replacing.
+- **↑ XML** downloads all experiments, including photos, as a backup.
+- **↓ XML** supports **MERGE** (skip existing IDs) or **REPLACE** (overwrite local records). Export a backup before replacing.
 
 Back up the XML outside your browser, such as to another device or cloud storage. Data does not automatically sync between phones.
 
@@ -52,7 +62,7 @@ Open https://bitschips.github.io/ejercicios_html/experimentos/ in Chrome. You ca
 
 ## Project files
 - `index.html`: user interface, form and styling.
-- `app.js`: experiment logic, calculations, localStorage and XML import/export.
+- `app.js`: experiment logic, calculations, IndexedDB and XML import/export.
 - `manifest.webmanifest`: PWA installation metadata.
 - `sw.js`: offline cache.
 - `icon.svg`: installation icon.
@@ -67,6 +77,14 @@ Open https://bitschips.github.io/ejercicios_html/experimentos/ in Chrome. You ca
 **Luis T Escolar** · [Bits Chips YouTube channel](https://www.youtube.com/BitsChips).
 
 ## Version history
+
+- **1.5.5** (24/12/2026) · Content-sized toolbar buttons and updated manuals.
+- **1.5.4** (24/12/2026) · Larger version number in the header.
+- **1.5.3** (24/12/2026) · Sort by autonomy start time, oldest first or newest first.
+- **1.5.2** (24/12/2026) · Single row of export, import and chart controls.
+- **1.5.1** (24/12/2026) · Charts include only linked, complete cycles.
+- **1.5.0** (24/12/2026) · Battery and lamp filters with charging source, duration bars and time ratio.
+
 **1.4.6 (11/11/2026):** Five-language documentation with flag navigation and application footer links.
 
 **1.4.4 (25/10/2026):** Separate generic and rechargeable button-cell formats; CR2032 remains available.
@@ -132,6 +150,7 @@ flowchart TD
     R --> S
     S --> T["Local browser storage"]
     T <--> U["Export / Import XML backup, including photos and links"]
+    T --> V["Filter linked complete cycles and sort by date"]
 ```
 
 The charge link is optional. Only completed charging experiments can be selected; all copied values remain editable. Both types of experiments support one compressed photo, expandable cards, and XML backup.
@@ -139,4 +158,4 @@ The charge link is optional. Only completed charging experiments can be selected
 [Open the interactive Mermaid workflow diagram](diagram.html) · [View Mermaid source in this manual](#application-workflow-diagram).
 
 ## Full CSV export (v1.4.8 · 23/11/2026)
-**Export CSV (all data)** exports every experiment from both tabs, not only voltage samples. It includes IDs, type, linked charging experiment, chemistry, size, capacity, voltages, currents, timestamps, device, notes, and the complete JPEG data URL for the photo (large text field). When individual voltage readings are present in a record's `mediciones` array, a separate CSV row is produced for each reading, with `medicion_id`, `medicion_fecha`, elapsed hours, and `medicion_tension`; common experiment fields are repeated, while the large photo field is included in the first row only. Experiments without readings get one row. CSV uses comma delimiters, UTF-8 with BOM, CRLF lines and escaped quoted values. CSV is for analysis in Excel/LibreOffice/Colab; **XML remains the supported full-fidelity restoration/import backup**. The CSV export does not implement CSV import.
+**↑ CSV** exports every experiment from both tabs, not only voltage samples. It includes IDs, type, linked charging experiment, chemistry, size, capacity, voltages, currents, timestamps, device, notes, and the complete JPEG data URL for the photo (large text field). When individual voltage readings are present in a record's `mediciones` array, a separate CSV row is produced for each reading, with `medicion_id`, `medicion_fecha`, elapsed hours, and `medicion_tension`; common experiment fields are repeated, while the large photo field is included in the first row only. Experiments without readings get one row. CSV uses comma delimiters, UTF-8 with BOM, CRLF lines and escaped quoted values. CSV is for analysis in Excel/LibreOffice/Colab; **XML remains the supported full-fidelity restoration/import backup**. The CSV export does not implement CSV import.

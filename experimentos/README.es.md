@@ -1,10 +1,20 @@
-[🇬🇧 English](README.md) | **🇪🇸 Español** ] | [🇯🇵 日本語](README.ja.md)
+[🇬🇧 English](README.md) | **🇪🇸 Español** | [🇯🇵 日本語](README.ja.md)
 
 # 🔬🔋 Experimentos de carga y autonomía de baterías
 
-**Versión:** 1.4.8  
-**Fecha:** 23/11/2026  
+**Versión:** 1.5.5  
+**Fecha:** 24/12/2026  
 **Tipo:** aplicación web progresiva (PWA), pensada para Android.
+
+## Visualización y copias
+
+Pulsa el ojo para comparar las pruebas. Se selecciona **T-3** si tiene ciclos completos. Elige una lámpara o deja «Todas». Pulsa **Fecha** para invertir el orden cronológico sin cambiar los filtros. Al volver a abrir la ventana aparecen primero las pruebas más antiguas.
+
+Cada fila muestra la carga en naranja y la autonomía en azul, con una escala común para los ciclos visibles. El porcentaje se calcula como **100 × tiempo de autonomía / tiempo de carga**. Un 200 % significa dos horas de uso por cada hora de carga. Es una relación de tiempos y puede superar el 100 %. Para comparar la evolución, elige la misma lámpara y comprueba la fuente y las notas.
+
+Para aparecer en el gráfico, la autonomía debe estar vinculada a una carga por su identificador. Ambas pruebas deben tener inicio, fin y duración positiva en minutos. Los registros incompletos siguen disponibles en las pestañas y en las exportaciones.
+
+**↑ XML** guarda una copia de ambas pestañas. **↑ CSV** exporta todos los registros para analizarlos. **↓ XML** permite combinar o reemplazar datos. Los filtros del gráfico no limitan las exportaciones.
 
 ## Descripción
 Cuaderno digital para registrar experimentos de carga de pilas y baterías. Permite crear, consultar, editar, finalizar y eliminar experimentos desde el móvil, sin cuenta ni servidor de datos.
@@ -26,9 +36,9 @@ Cada experimento se presenta como una tarjeta desplegable. La vista compacta mue
 
 En **Charging**, bajo el número del experimento aparece la identificación de la batería (o su química, formato y capacidad si no tiene identificación). En **Autonomy**, aparece **Dispositivo @ Batería** para identificar el montaje de descarga.
 
-Cada experimento admite **una fotografía**. Desde el formulario, pulsa **Experiment photo**, toma una foto con la cámara o selecciona una imagen; se muestra una vista previa y puedes quitarla con **Remove photo**. La imagen se reduce automáticamente a un máximo de **800 píxeles en su lado más largo** y se comprime como **JPEG al 55 % de calidad**. La fotografía permanece visible incluso con la tarjeta contraída.
+Cada experimento admite **hasta tres fotografías**. Desde el formulario, pulsa **Experiment photo**, toma una foto con la cámara o selecciona una imagen; se muestra una vista previa y puedes quitarla con **Remove photo**. La imagen se reduce automáticamente a un máximo de **800 píxeles en su lado más largo** y se comprime como **JPEG al 55 % de calidad**. La fotografía permanece visible incluso con la tarjeta contraída.
 
-La foto se almacena junto con el experimento en el navegador y se incluye en el XML como datos JPEG codificados en Base64. **Export XML** permite respaldar también las fotos e **Import XML** las restaura. Los XML antiguos sin fotografías siguen siendo compatibles. Las imágenes aumentan el tamaño de los datos y pueden agotar el espacio disponible en localStorage; conviene exportar copias periódicamente.
+La foto se almacena junto con el experimento en el navegador y se incluye en el XML como datos JPEG codificados en Base64. **↑ XML** permite respaldar también las fotos e **↓ XML** las restaura. Los XML antiguos sin fotografías siguen siendo compatibles. Las imágenes aumentan el tamaño de los datos y pueden agotar el espacio disponible en IndexedDB; conviene exportar copias periódicamente.
 
 ## Formato de pila
 El formulario permite elegir **AAA, AA, A, Sub-C, C, D, 9 V (PP3), 18650, 21700, 26650, botón genérica (Button cell), botón recargable (Rechargeable button cell), CR2032, prismática, bolsa (pouch) u otro**. El formato es independiente de la química y de la capacidad. Se muestra en el título de cada experimento y se incluye en las exportaciones e importaciones XML. Los registros antiguos siguen siendo compatibles y muestran el formato vacío hasta que se editen.
@@ -36,12 +46,12 @@ El formulario permite elegir **AAA, AA, A, Sub-C, C, D, 9 V (PP3), 18650, 21700,
 El campo **Identificación de batería** permite distinguir baterías de igual capacidad, por ejemplo «taladro antiguo» o «comprada en MediaMarkt».
 
 ## Idioma de la aplicación
-La interfaz está disponible en **inglés**. Los datos almacenados y el XML no cambian por el idioma de la interfaz. Las fechas siguen en formato día/mes/año.
+La interfaz principal está en inglés y la visualización en español. Los datos almacenados y el XML no cambian por el idioma de la interfaz. Las fechas siguen en formato día/mes/año.
 
 ## Almacenamiento y copias
-**Aviso visible al pie:** los experimentos deben exportarse a XML y guardarse fuera del navegador para conservarlos al cambiar de móvil. Borrar únicamente archivos e imágenes en caché normalmente no elimina localStorage, pero borrar datos del sitio sí puede hacerlo.
+**Aviso visible al pie:** los experimentos deben exportarse a XML y guardarse fuera del navegador para conservarlos al cambiar de móvil. Borrar únicamente archivos e imágenes en caché normalmente no elimina IndexedDB, pero borrar datos del sitio sí puede hacerlo.
 
-Los registros se guardan en **localStorage** del navegador del dispositivo. Persisten al cerrar la pestaña, pero pueden perderse al borrar los datos del sitio, desinstalar el navegador o restablecer el móvil. No se sincronizan automáticamente entre dispositivos ni se publican en GitHub.
+Los registros se guardan en **IndexedDB** del navegador del dispositivo. Persisten al cerrar la pestaña, pero pueden perderse al borrar los datos del sitio, desinstalar el navegador o restablecer el móvil. No se sincronizan automáticamente entre dispositivos ni se publican en GitHub.
 
 - **Exportar XML:** descarga todos los experimentos en un archivo XML que puedes conservar o compartir como copia de seguridad.
 - **Importar XML:** permite **COMBINAR** registros (sin duplicar identificadores) o **SUSTITUIR** los registros existentes. Exporta una copia antes de sustituir.
@@ -51,7 +61,7 @@ Abre https://bitschips.github.io/ejercicios_html/experimentos/ en Chrome. Con Gi
 
 ## Archivos
 - `index.html`: interfaz, formulario y estilos.
-- `app.js`: lógica de registros, cálculos, localStorage e importación/exportación XML.
+- `app.js`: lógica de registros, cálculos, IndexedDB e importación/exportación XML.
 - `manifest.webmanifest`: nombre y configuración de instalación PWA.
 - `sw.js`: almacenamiento en caché para uso sin conexión.
 - `icon.svg`: icono de instalación.
@@ -67,6 +77,14 @@ En el pie de la aplicación hay un enlace **User manual (README)** que abre este
 La cabecera presenta una imagen SVG única (batería, matraz y rayo sobre fondo rojo) a la izquierda y, a la derecha, el título y subtítulo alineados. El diseño usa Flexbox y se adapta a pantallas pequeñas. El título de la pestaña conserva los iconos.
 
 ## Versionado
+
+- **1.5.5** (24/12/2026) · Botones ajustados al contenido y manuales actualizados.
+- **1.5.4** (24/12/2026) · Número de versión más grande en la cabecera.
+- **1.5.3** (24/12/2026) · Orden por inicio de autonomía, con los más antiguos primero y opción de invertirlo.
+- **1.5.2** (24/12/2026) · Cuatro botones en una fila para exportar, importar y consultar gráficos.
+- **1.5.1** (24/12/2026) · Solo se comparan ciclos cerrados y vinculados.
+- **1.5.0** (24/12/2026) · Gráficos por batería y lámpara con tiempos, fuente y porcentaje.
+
 **1.4.6 (11/11/2026):** documentación en cinco idiomas con banderas, enlaces de navegación y accesos desde la aplicación.
 
 **1.4.4 (25/10/2026):** diferenciadas las pilas de botón genéricas y recargables, conservando CR2032.
@@ -131,6 +149,7 @@ flowchart TD
     R --> S
     S --> T["Almacenamiento local del navegador"]
     T <--> U["Exportar / Importar copia XML con fotos y vínculos"]
+    T --> V["Filtrar ciclos completos vinculados y ordenar por fecha"]
 ```
 
 La vinculación es opcional. Solo se pueden seleccionar cargas completadas y los datos copiados son editables. Ambos tipos de experimentos admiten una foto comprimida, tarjetas desplegables y copias de seguridad XML.
@@ -138,4 +157,4 @@ La vinculación es opcional. Solo se pueden seleccionar cargas completadas y los
 [Ver el diagrama de funcionamiento Mermaid](diagram.html) · [Ver el código Mermaid en este manual](#diagrama-de-funcionamiento-de-la-aplicación).
 
 ## Exportación CSV completa (v1.4.8 · 23/11/2026)
-El botón **Export CSV (all data)** exporta todos los experimentos de carga y autonomía, no solo las mediciones. Incluye identificadores, vínculos entre experimentos, características de la batería, fechas, tensiones, intensidades, dispositivo, observaciones y fotografías en formato JPEG Base64 dentro de una columna de texto (puede ocupar mucho espacio). Si un experimento tiene lecturas en el array `mediciones`, se genera una fila por lectura con identificador, fecha, horas transcurridas y tensión; los campos comunes se repiten, pero la fotografía se escribe solo en la primera fila para reducir el tamaño. Los experimentos sin lecturas ocupan una fila. CSV en UTF-8, separado por comas y entrecomillado, para Excel, LibreOffice o Google Colab. **La exportación/importación XML sigue siendo la vía recomendada para restaurar copias completas**; todavía no se admite importar archivos CSV.
+El botón **↑ CSV** exporta todos los experimentos de carga y autonomía, no solo las mediciones. Incluye identificadores, vínculos entre experimentos, características de la batería, fechas, tensiones, intensidades, dispositivo, observaciones y fotografías en formato JPEG Base64 dentro de una columna de texto (puede ocupar mucho espacio). Si un experimento tiene lecturas en el array `mediciones`, se genera una fila por lectura con identificador, fecha, horas transcurridas y tensión; los campos comunes se repiten, pero la fotografía se escribe solo en la primera fila para reducir el tamaño. Los experimentos sin lecturas ocupan una fila. CSV en UTF-8, separado por comas y entrecomillado, para Excel, LibreOffice o Google Colab. **La exportación/importación XML sigue siendo la vía recomendada para restaurar copias completas**; todavía no se admite importar archivos CSV.
